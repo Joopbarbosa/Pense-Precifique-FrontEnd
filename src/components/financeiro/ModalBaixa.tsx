@@ -32,7 +32,13 @@ export default function ModalBaixa({ parcela, onClose, onBaixada }: Props) {
     setData(dataLocalIso()); setErro(null); setMetodoId('')
     setCarregando(true)
     empresaService.listarMetodosPagamento()
-      .then(lista => setMetodos(lista.filter(m => m.ativo)))
+      .then(lista => {
+        const ativos = lista.filter(m => m.ativo)
+        setMetodos(ativos)
+        // RN-NOVA-60: pré-preenche com a forma combinada do orçamento (editável); sem ela, a usuária escolhe.
+        const combinada = parcela.metodoCombinadoId ?? parcela.metodoPagamentoId
+        if (combinada && ativos.some(m => m.id === combinada)) setMetodoId(combinada)
+      })
       .catch(() => setErro('Não foi possível carregar as formas de pagamento.'))
       .finally(() => setCarregando(false))
   }, [parcela])
@@ -71,7 +77,7 @@ export default function ModalBaixa({ parcela, onClose, onBaixada }: Props) {
           <input type="date" aria-label="Data da baixa" value={data} max={dataLocalIso()} onChange={e => setData(e.target.value)}
             className="h-[46px] w-full rounded-input border-[1.5px] border-line bg-white px-3.5 font-[inherit] text-[15px] text-dark outline-hidden focus:border-teal" />
         </Field>
-        <Field label="Forma de pagamento" required>
+        <Field label={parcela.tipo === 'A_RECEBER' ? 'Forma recebida' : 'Forma de pagamento'} required>
           <select aria-label="Forma de pagamento" value={metodoId} onChange={e => setMetodoId(e.target.value)} disabled={carregando}
             className="h-[46px] w-full rounded-input border-[1.5px] border-line bg-white px-3.5 font-[inherit] text-[15px] text-dark outline-hidden focus:border-teal">
             <option value="">Selecione</option>
