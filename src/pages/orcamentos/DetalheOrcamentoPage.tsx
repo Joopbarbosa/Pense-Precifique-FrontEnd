@@ -49,6 +49,7 @@ import { extractApiError } from "../../utils/apiError";
 import { dispararDownloadBlob } from "../../utils/download";
 import { EstoqueTags } from "../../components/ui/Badge";
 import { formatarData, formatarDataHora } from "../../utils/data";
+import { formatarNumero2 } from "../../utils/formatacao";
 
 // ─── Status / fluxo ────────────────────────────────────────────────────────
 
@@ -768,7 +769,7 @@ export default function DetalheOrcamentoPage() {
               return (
                 <div key={i} className="flex items-start gap-3">
                   <span className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-lg bg-orange/10 text-xs font-bold text-orange">
-                    ×{it.quantidade}
+                    ×{formatarNumero2(it.quantidade)}
                   </span>
                   <div className="flex-1">
                     <div className="flex flex-wrap items-center gap-2">
