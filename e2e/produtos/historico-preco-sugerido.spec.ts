@@ -15,7 +15,7 @@ test('V0.17.0 — entrada de compra registra o preço sugerido no Produto e agre
 
   // 10 un por R$ 100,00 com estoque inicial → o custo médio sobe e o preço sugerido do produto muda
   const compra = await (await request.post(`${API_URL}/compras/confirmar`, {
-    headers, data: { dataCompra: hojeLocal(), multiplosFornecedores: false, pago: false,
+    headers, data: { dataCompra: hojeLocal(), multiplosFornecedores: false, pago: false, vencimento: hojeLocal(),
       itens: [{ insumoId: insumo.id, quantidade: 10, precoCheio: 100 }] },
   })).json()
   const depois = await (await request.get(`${API_URL}/produtos/${produto.id}`, { headers })).json()

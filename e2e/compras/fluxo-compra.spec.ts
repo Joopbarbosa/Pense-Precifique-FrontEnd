@@ -15,6 +15,7 @@ test('V0.15.0 — rascunho, confirmação, dashboard, PDF e cancelamento da mesm
     multiplosFornecedores: false,
     fornecedorId: fornecedor.id,
     pago: false,
+    vencimento: dataCompra,
     itens: [{ insumoId: insumo.id, quantidade: 2, precoTotal: 20 }],
   }
 

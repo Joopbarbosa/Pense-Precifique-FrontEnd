@@ -9,7 +9,7 @@ async function pendente(request: import('@playwright/test').APIRequestContext, t
   const r = await request.post(`${API_URL}/compras/confirmar`, {
     headers: { Authorization: `Bearer ${token}` },
     data: {
-      dataCompra, multiplosFornecedores: false, pago: false, entregaImediata: false, previsaoEntrega: hojeLocal(5),
+      dataCompra, multiplosFornecedores: false, pago: false, vencimento: hojeLocal(5), entregaImediata: false, previsaoEntrega: hojeLocal(5),
       itens: [{ insumoId, quantidade: 10, precoCheio: 30 }],
     },
   })

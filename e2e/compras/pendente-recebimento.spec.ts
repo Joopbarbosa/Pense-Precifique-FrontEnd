@@ -10,7 +10,7 @@ async function registrarPendente(request: APIRequestContext, token: string, insu
   const r = await request.post(`${API_URL}/compras/confirmar`, {
     headers: { Authorization: `Bearer ${token}` },
     data: {
-      dataCompra: hojeLocal(), multiplosFornecedores: false, pago: false, entregaImediata: false, previsaoEntrega: previsao,
+      dataCompra: hojeLocal(), multiplosFornecedores: false, pago: false, vencimento: previsao, entregaImediata: false, previsaoEntrega: previsao,
       itens: [{ insumoId, quantidade: 10, precoCheio: 30 }],
     },
   })

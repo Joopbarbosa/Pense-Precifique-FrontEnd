@@ -14,7 +14,7 @@ export async function registrarCompraConfirmada(
   const dataCompra = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`
   const res = await request.post(`${API_URL}/compras/confirmar`, {
     headers: { Authorization: `Bearer ${token}` },
-    data: { dataCompra, multiplosFornecedores: false, pago: false, itens },
+    data: { dataCompra, multiplosFornecedores: false, pago: false, vencimento: dataCompra, itens },
   })
   if (!res.ok()) throw new Error(`Falha ao registrar compra de teste: ${res.status()} ${await res.text()}`)
   return res.json()
@@ -30,7 +30,7 @@ export async function registrarCompraPendente(
 ) {
   const res = await request.post(`${API_URL}/compras/confirmar`, {
     headers: { Authorization: `Bearer ${token}` },
-    data: { dataCompra, multiplosFornecedores: false, pago: false, itens, entregaImediata: false, previsaoEntrega },
+    data: { dataCompra, multiplosFornecedores: false, pago: false, vencimento: previsaoEntrega, itens, entregaImediata: false, previsaoEntrega },
   })
   if (!res.ok()) throw new Error(`Falha ao registrar compra pendente de teste: ${res.status()} ${await res.text()}`)
   return (await res.json()).compra as { id: string; numero: number; identificador: string }
