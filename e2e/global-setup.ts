@@ -24,7 +24,7 @@ import { validarAlvoE2E, CONTAINER_PADRAO, BANCO_PADRAO } from './helpers/alvo-e
 
 const CONTAINER = process.env.DB_CONTAINER ?? CONTAINER_PADRAO
 const DB_NAME = process.env.DB_NAME ?? BANCO_PADRAO
-const DB_USER = 'pense_user'
+const DB_USER = process.env.DB_USER ?? 'pense_user'
 
 validarAlvoE2E(process.env)
 
