@@ -1,4 +1,4 @@
-import { formatarNumero2 } from '../../utils/formatacao'
+import { formatarNumero2, formatarPercentual } from '../../utils/formatacao'
 import { formatarData } from '../../utils/data'
 import { useEffect, useState } from 'react'
 import { ExternalLink, FileText } from 'lucide-react'
@@ -95,7 +95,7 @@ async function carregar(tipo: TipoRegistro, id: string): Promise<Visao> {
         ...v.pagamentos.flatMap(p => [
           { rotulo: 'Pagamento', valor: `${p.metodoPagamentoNome}: ${BRL(p.valor)}${p.parcelas && p.parcelas > 1 ? ` em ${p.parcelas} parcelas` : ''}` },
           ...(p.taxaPercentualAplicada != null && p.taxaValorAplicada != null && p.taxaValorAplicada > 0
-            ? [{ rotulo: 'Taxa da maquininha', valor: `${formatarNumero2(p.taxaPercentualAplicada)}% (${BRL(p.taxaValorAplicada)})` }]
+            ? [{ rotulo: 'Taxa da maquininha', valor: `${formatarPercentual(p.taxaPercentualAplicada)} (${BRL(p.taxaValorAplicada)})` }]
             : []),
         ]),
         ...(v.troco ? [{ rotulo: 'Troco', valor: BRL(v.troco) }] : []),
@@ -177,7 +177,7 @@ export default function ModalRegistro({ tipo, id, onClose }: { tipo: TipoRegistr
                     </div>
                   )}
                 </div>
-                <div className="text-body [font-variant-numeric:tabular-nums]">{formatarNumero2(Number(l.quantidade))}</div>
+                <div className="text-body [font-variant-numeric:tabular-nums]">{l.quantidade}</div>
                 <div className="text-body [font-variant-numeric:tabular-nums]">{l.unitario}</div>
                 <div className="text-right font-semibold text-dark [font-variant-numeric:tabular-nums]">{l.subtotal}</div>
               </div>
