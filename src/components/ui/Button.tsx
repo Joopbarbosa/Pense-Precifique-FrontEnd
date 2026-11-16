@@ -13,6 +13,8 @@ interface ButtonProps {
   iconRight?: React.ReactNode
   className?: string
   autoFocus?: boolean
+  /** Nome acessível (obrigatório em botão só com ícone). */
+  'aria-label'?: string
   'data-testid'?: string
   /** Tom (cor) estável para teste e leitura: não muda o visual. */
   'data-tom'?: string
@@ -45,6 +47,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       iconRight,
       className,
       autoFocus,
+      'aria-label': ariaLabel,
       'data-testid': testId,
       'data-tom': tom,
     },
@@ -57,6 +60,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         onClick={disabled ? undefined : onClick}
         disabled={disabled}
         autoFocus={autoFocus}
+        aria-label={ariaLabel}
         data-testid={testId}
         data-tom={tom}
         className={clsx(
