@@ -81,8 +81,7 @@ export interface OrcamentoRequest {
   prazoProducaoDias?: number;
   inicioAssimQueAprovado: boolean;
   dataInicioEstimada?: string;
-  /** PP-725 — o formulário de criação/edição não envia sinal (só o passo Pagamento da aprovação); o backend assume false. */
-  sinalAtivo?: boolean;
+  sinalAtivo: boolean;
   percentualSinal?: number;
   valorSinal?: number;
   /** RN-NOVA-12 (V0.18.0) — "Sinal até": data limite combinada para o sinal; só com o sinal ativo. */
