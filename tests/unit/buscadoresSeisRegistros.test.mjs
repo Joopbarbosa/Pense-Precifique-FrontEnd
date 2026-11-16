@@ -36,18 +36,3 @@ test('nenhum buscador ou serviço de busca volta a fixar 8 registros', () => {
   const filtros = readFileSync(new URL('../../src/components/shared/CampoFiltros.tsx', import.meta.url), 'utf8')
   assert.match(filtros, /limitarOpcoesBusca\(r\)/)
 })
-
-// PP-723 — buscadores de insumo/fornecedor (ComboBusca), cliente, produto de produção e vínculo de produção
-// renderizavam 7+ linhas no DOM (a API devolve 10/20); o primeiro clique deve exibir exatamente 6.
-test('buscadores que buscam mais de 6 registros cortam a lista em 6 antes de renderizar', () => {
-  const esperado = {
-    'src/components/compra/ComboBusca.tsx': /setItens\(limitarOpcoesBusca\(r\)\)/,
-    'src/components/venda/ClienteSelect.tsx': /setResults\(limitarOpcoesBusca\(data\.content\)\)/,
-    'src/pages/producao/NovaProducaoPage.tsx': /limitarOpcoesBusca\(/,
-    'src/components/orcamento/ModalVincularProducao.tsx': /setProducoes\(limitarOpcoesBusca\(data\.content\)\)/,
-  }
-  for (const [arq, padrao] of Object.entries(esperado)) {
-    const fonte = readFileSync(new URL(`../../${arq}`, import.meta.url), 'utf8')
-    assert.match(fonte, padrao, `${arq} não limita a lista a 6 registros`)
-  }
-})

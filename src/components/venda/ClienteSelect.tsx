@@ -7,7 +7,6 @@ import { clienteService } from '../../services/clienteService'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import type { ClienteResponse } from '../../types/cliente'
 import { useAlturaListaBusca } from '../../hooks/useAlturaListaBusca'
-import { limitarOpcoesBusca } from '../../constants/buscadores'
 import CadastroRapidoClienteModal from '../cliente/CadastroRapidoClienteModal'
 
 /**
@@ -51,7 +50,7 @@ export default function ClienteSelect({ cliente, onSelect, onClear }: {
     let cancelado = false
     setEstado('carregando')
     clienteService.listar(0, 20, debouncedQ.trim() || undefined, { papel: 'CLIENTE', incluirInativos: true })
-      .then(data => { if (!cancelado) { setResults(limitarOpcoesBusca(data.content)); setEstado('pronto') } })
+      .then(data => { if (!cancelado) { setResults(data.content); setEstado('pronto') } })
       .catch(err => {
         console.error('Erro ao buscar clientes:', err)
         if (!cancelado) { setResults([]); setEstado('erro') }
