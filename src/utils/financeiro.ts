@@ -133,3 +133,10 @@ export function diaMes(iso: string): string {
 export function primeiroDiaNegativo(serie: { data: string; saldo: number }[]): string | null {
   return serie.find(p => p.saldo < 0)?.data ?? null
 }
+
+/** PP-719 (PP-523) — texto do diálogo de exclusão de ocorrência, com a concordância certa ("serão excluídas"). */
+export function descricaoExclusaoOcorrencia(seguintes: boolean): string {
+  return seguintes
+    ? 'A ocorrência e as seguintes em aberto serão excluídas; as ocorrências pagas permanecem.'
+    : 'A ocorrência será excluída; as ocorrências pagas permanecem.'
+}
