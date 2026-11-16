@@ -92,21 +92,22 @@ test.describe('#1035 — Orçamento na Agenda', () => {
     await expect(page.getByTestId('compromisso').filter({ hasText: `Saldo a receber — ORC-${orcamento.numero} (${nomeCliente}) — R$ 70,00` })).toBeVisible()
   })
 
-  test('CT-1035-04 (negativo) — "Sinal até" no passado bloqueia o salvamento; uma data futura salva', async ({ page, request }) => {
+  test('CT-1035-04 (negativo) — a edição do orçamento não tem campo de sinal e salvar preserva o sinal gravado', async ({ page, request }) => {
+    // PP-725 (RN-NOVA-37, decidido pelo Gestor): o sinal é definido na aprovação; nenhum campo de sinal na edição.
     const token = await apiLogin(request)
-    const { orcamento } = await novoOrcamento(request, token, 'QA1035D', { sinalAtivo: true, percentualSinal: 30 })
+    const { orcamento } = await novoOrcamento(request, token, 'QA1035D', { sinalAtivo: true, percentualSinal: 30, sinalAte: hojeLocal(4) })
     await login(page)
     await page.goto(`/orcamentos/${orcamento.id}/editar`)
-    const campo = page.getByLabel('Sinal até')
-    await expect(campo).toBeVisible()
-    await campo.fill(hojeLocal(-1))
-    await page.getByRole('button', { name: 'Salvar alterações' }).click()
-    await expect(page.getByText('A data do sinal não pode ser anterior a hoje')).toBeVisible()
-    expect((await buscarOrcamento(request, token, orcamento.id)).sinalAte ?? null).toBeNull()
-    await campo.fill(hojeLocal(4))
+    await expect(page.getByRole('button', { name: 'Salvar alterações' })).toBeVisible()
+    await expect(page.getByLabel('Sinal até')).toHaveCount(0)
+    await expect(page.getByText('Cobrar entrada (sinal)?')).toHaveCount(0)
+    await expect(page.getByText('Condições de pagamento')).toHaveCount(0)
     await page.getByRole('button', { name: 'Salvar alterações' }).click()
     await expect(page).toHaveURL(new RegExp(`/orcamentos/${orcamento.id}$`))
-    expect((await buscarOrcamento(request, token, orcamento.id)).sinalAte).toBe(hojeLocal(4))
+    const salvo = await buscarOrcamento(request, token, orcamento.id)
+    expect(salvo.sinalAtivo).toBe(true)
+    expect(salvo.percentualSinal).toBe(30)
+    expect(salvo.sinalAte).toBe(hojeLocal(4))
   })
 
   test('CT-1035-05 — o detalhe do orçamento mostra a data e a hora de cada passo já ocorrido', async ({ page, request }) => {
