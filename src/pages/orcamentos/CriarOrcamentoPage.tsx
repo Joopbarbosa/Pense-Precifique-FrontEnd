@@ -662,10 +662,14 @@ export default function CriarOrcamentoPage() {
       prazoProducaoDias: temPrazoProducao ? prazoDiasNum : undefined,
       inicioAssimQueAprovado: temPrazoProducao ? inicioImediato : true,
       dataInicioEstimada: temPrazoProducao && !inicioImediato ? dataInicioEstimada : undefined,
-      sinalAtivo,
-      percentualSinal: sinalAtivo && sinalTipo === '%' ? sinalNum : undefined,
-      valorSinal: sinalAtivo && sinalTipo === 'R$' ? sinalNum : undefined,
-      sinalAte: sinalAtivo && sinalAte ? sinalAte : undefined,
+      // PP-725 (RN-NOVA-37) — a criação nasce RASCUNHO sem sinal e sem forma de pagamento; os campos de sinal só
+      // seguem na edição de um orçamento que já os tem (o sinal novo é escolhido no passo Pagamento da aprovação).
+      ...(editando ? {
+        sinalAtivo,
+        percentualSinal: sinalAtivo && sinalTipo === '%' ? sinalNum : undefined,
+        valorSinal: sinalAtivo && sinalTipo === 'R$' ? sinalNum : undefined,
+        sinalAte: sinalAtivo && sinalAte ? sinalAte : undefined,
+      } : {}),
       tipoDesconto: descNum > 0 ? TIPO_DESCONTO_API[descTipo] : undefined,
       descontoValor: descNum > 0 ? descNum : undefined,
       observacoes: obs || undefined,
@@ -816,7 +820,8 @@ export default function CriarOrcamentoPage() {
             />
           </SectionCard>
 
-          {/* Seção 4: Pagamento */}
+          {/* Seção 4: Pagamento — PP-725: não existe na criação (RN-NOVA-37); só na edição */}
+          {editando && (
           <SectionCard step="4" label="Condições de pagamento" hint="Quer pedir um sinal (entrada) para começar?">
             <PagamentoSection
               ativo={sinalAtivo} setAtivo={setSinalAtivo}
@@ -827,6 +832,7 @@ export default function CriarOrcamentoPage() {
               sinalAte={sinalAte} setSinalAte={setSinalAte} sinalAteError={sinalAteError}
             />
           </SectionCard>
+          )}
 
           {/* Resumo inline mobile */}
           <div className="hidden max-[860px]:block">
