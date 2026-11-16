@@ -5,6 +5,7 @@ import Spinner from '../ui/Spinner'
 import OpcaoInativa from '../shared/OpcaoInativa'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import { useAlturaListaBusca } from '../../hooks/useAlturaListaBusca'
+import { limitarOpcoesBusca } from '../../constants/buscadores'
 
 /**
  * Busca com painel de resultados (V0.15.0, Compras) — mesmo comportamento de `ClienteSelect`:
@@ -46,7 +47,7 @@ export default function ComboBusca<T>({ buscar, onSelect, getKey, renderItem, pl
     let cancelado = false
     setEstado('carregando')
     buscar(debouncedQ.trim())
-      .then(r => { if (!cancelado) { setItens(r); setEstado('pronto') } })
+      .then(r => { if (!cancelado) { setItens(limitarOpcoesBusca(r)); setEstado('pronto') } })
       .catch(() => { if (!cancelado) { setItens([]); setEstado('erro') } })
     return () => { cancelado = true }
     // eslint-disable-next-line react-hooks/exhaustive-deps

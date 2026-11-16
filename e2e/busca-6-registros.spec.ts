@@ -29,6 +29,17 @@ async function conferirSeisLinhasVisiveis(painel: Locator) {
   })).toBe(true)
 }
 
+/** PP-723 (PP-698, decidido pelo Gestor): o DOM do buscador traz exatamente 6 registros, todos visíveis, sem rolagem. */
+async function conferirSeisNoDom(painel: Locator) {
+  await expect(painel).toBeVisible()
+  await expect.poll(() => painel.locator('[data-search-row]').count()).toBe(6)
+  await expect.poll(() => painel.evaluate(el => {
+    const painelBox = el.getBoundingClientRect()
+    return [...el.querySelectorAll<HTMLElement>('[data-search-row]')]
+      .every(linha => linha.getBoundingClientRect().bottom <= painelBox.bottom + 1)
+  })).toBe(true)
+}
+
 test('CEN-NOVO-160 — Registrar compra, Nova produção e vínculo exibem 6 registros sem rolar', async ({ page, request }) => {
   const token = await apiLogin(request)
   const sufixo = Date.now()
@@ -69,11 +80,11 @@ test('CEN-NOVO-160 — Registrar compra, Nova produção e vínculo exibem 6 reg
     await login(page)
     await page.goto('/compras/nova')
     await page.getByPlaceholder('Adicionar insumo à compra…').click()
-    await conferirSeisLinhasVisiveis(page.getByTestId('combo-busca-resultados'))
+    await conferirSeisNoDom(page.getByTestId('combo-busca-resultados'))
 
     await page.goto('/producao/nova')
     await page.getByPlaceholder('Buscar produto...').click()
-    await conferirSeisLinhasVisiveis(page.getByTestId('busca-produtos-producao'))
+    await conferirSeisNoDom(page.getByTestId('busca-produtos-producao'))
 
     // #1107 — o vínculo sai da criação; a modal abre pelo detalhe do orçamento aprovado.
     const orcamento = await criarOrcamentoViaApi(request, token, clientes[0].id,
@@ -85,16 +96,18 @@ test('CEN-NOVO-160 — Registrar compra, Nova produção e vínculo exibem 6 reg
     // Estoque insuficiente (precisa 5, tem 3): o aviso vem antes da escolha da produção.
     await page.getByRole('button', { name: 'OK, vincular produção', exact: true }).click()
     await expect(page.getByText('Escolha uma produção aguardando início')).toBeVisible()
-    await conferirSeisLinhasVisiveis(page.getByTestId('producoes-disponiveis'))
+    await conferirSeisNoDom(page.getByTestId('producoes-disponiveis'))
 
     await page.goto('/orcamentos/novo')
     const buscaCliente = page.getByPlaceholder('Selecionar cliente...')
-    await buscaCliente.fill(`QA1195-Cliente-${sufixo}`) // restringe aos 10 clientes do teste; a suíte inteira deixa outros
+    await buscaCliente.fill(`QA1195-Cliente-${sufixo}`) // restringe ao prefixo do teste (10 cadastros); o DOM mostra só 6
     const linhasCliente = page.locator('[data-search-row]')
-    await expect.poll(() => linhasCliente.count()).toBe(10)
+    await expect.poll(() => linhasCliente.count()).toBe(6)
     const painelCliente = linhasCliente.first().locator('xpath=..')
-    await conferirSeisLinhasVisiveis(painelCliente)
-    await painelCliente.evaluate(el => { el.scrollTop = el.scrollHeight })
+    await conferirSeisNoDom(painelCliente)
+    // a digitação continua filtrando: um nome específico traz só o cliente buscado
+    await buscaCliente.fill(clientes[9].nome)
+    await expect(linhasCliente).toHaveCount(1)
     await expect(linhasCliente.filter({ hasText: clientes[9].nome })).toBeVisible()
   } finally {
     const tokenLimpeza = await apiLogin(request)
@@ -191,8 +204,8 @@ test('CEN-NOVO-160 — Insumo da ficha técnica exibe 6 registros sem rolar', as
 
 // #1207 (A1, QA R2) — Compra e Produção não têm buscador de cliente (o único está no Orçamento, coberto acima); o "campo de busca com
 // 10 cadastros" dessas telas é o de insumo (Registrar compra) e o de produto (Nova produção). Mesma asserção do cliente: com 10 cadastros
-// filtrados pelo prefixo do teste, 6 linhas visíveis, a 7ª fora do painel e a rolagem alcança a 10ª.
-test('CEN-NOVO-160 — Compra e Produção com 10 cadastros na busca exibem 6 registros e rolam até o 10º', async ({ page, request }) => {
+// filtrados pelo prefixo do teste, exatamente 6 linhas no DOM; digitar o nome completo do 10º filtra para 1 (PP-723).
+test('CEN-NOVO-160 — Compra e Produção com 10 cadastros na busca exibem exatamente 6 registros e a digitação filtra', async ({ page, request }) => {
   const token = await apiLogin(request)
   const sufixo = Date.now()
   const insumos: string[] = []
@@ -216,16 +229,18 @@ test('CEN-NOVO-160 — Compra e Produção com 10 cadastros na busca exibem 6 re
     const buscaInsumo = page.getByPlaceholder('Adicionar insumo à compra…')
     await buscaInsumo.fill(`QA1207-Insumo-${sufixo}`)
     const painelCompra = page.getByTestId('combo-busca-resultados')
-    await expect.poll(() => painelCompra.locator('[data-search-row]').count()).toBe(10)
-    await conferirSeisLinhasVisiveis(painelCompra)
-    await conferirRolagemAlcanca(painelCompra, `QA1207-Insumo-${sufixo}-10`)
+    await expect.poll(() => painelCompra.locator('[data-search-row]').count()).toBe(6)
+    await conferirSeisNoDom(painelCompra)
+    await buscaInsumo.fill(`QA1207-Insumo-${sufixo}-10`)
+    await expect.poll(() => painelCompra.locator('[data-search-row]').count()).toBe(1)
 
     await page.goto('/producao/nova')
     await page.getByPlaceholder('Buscar produto...').fill(`QA1207-Produto-${sufixo}`)
     const painelProducao = page.getByTestId('busca-produtos-producao')
-    await expect.poll(() => painelProducao.locator('[data-search-row]').count()).toBe(10)
-    await conferirSeisLinhasVisiveis(painelProducao)
-    await conferirRolagemAlcanca(painelProducao, `QA1207-Produto-${sufixo}-10`)
+    await expect.poll(() => painelProducao.locator('[data-search-row]').count()).toBe(6)
+    await conferirSeisNoDom(painelProducao)
+    await page.getByPlaceholder('Buscar produto...').fill(`QA1207-Produto-${sufixo}-10`)
+    await expect.poll(() => painelProducao.locator('[data-search-row]').count()).toBe(1)
   } finally {
     const tokenLimpeza = await apiLogin(request)
     for (const id of produtos) await inativarProduto(request, tokenLimpeza, id)

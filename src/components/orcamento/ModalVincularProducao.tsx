@@ -13,6 +13,7 @@ import type { ProducaoResumo, AlertaInsumo } from '../../types/producao'
 import type { CriarProducaoVinculadaRequest, QuantidadeProducao } from '../../types/orcamento'
 import QuantidadesProducaoNaoFracionavel from './QuantidadesProducaoNaoFracionavel'
 import { useAlturaListaBusca } from '../../hooks/useAlturaListaBusca'
+import { limitarOpcoesBusca } from '../../constants/buscadores'
 
 // P-F004/#320 (RN-ORC-VINC-02/RN-PROD-VINC-02/03) — compartilhado entre CriarOrcamentoPage (ponto
 // 1, orçamento pode ainda não existir — `onSimular`/`onConfirmar` resolvem isso do lado de fora) e
@@ -80,7 +81,7 @@ export default function ModalVincularProducao({
     const timer = setTimeout(async () => {
       try {
         const data = await producaoService.listar({ busca: busca || undefined, estado: 'AGUARDANDO_INICIO', size: 20, sort: 'numero,desc' })
-        if (!cancelled) setProducoes(data.content)
+        if (!cancelled) setProducoes(limitarOpcoesBusca(data.content))
       } catch {
         if (!cancelled) setErro('Não deu pra carregar as produções. Tente de novo.')
       } finally {
