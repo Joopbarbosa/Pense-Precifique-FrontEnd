@@ -23,3 +23,20 @@ test('a modal usa o helper em vez de contar qualquer string', () => {
   const fonte = readFileSync(new URL('../../src/components/cliente/CadastroRapidoClienteModal.tsx', import.meta.url), 'utf8')
   assert.match(fonte, /cadastroRapidoTemDados\(form\)/)
 })
+
+// PP-732 (PP-529) — Nome obrigatório sem "(opcional)" e com a mensagem junto ao campo.
+import { MENSAGEM_NOME_OBRIGATORIO, distribuirErroCadastroRapido } from '../../src/utils/cadastroRapidoCliente.ts'
+
+test('erro do campo nome vai para o campo; o resto fica no geral', () => {
+  assert.deepEqual(distribuirErroCadastroRapido({ nome: 'O nome é obrigatório' }, 'Erro de validação'), { nome: 'O nome é obrigatório', geral: '' })
+  assert.deepEqual(distribuirErroCadastroRapido({ nome: 'x', whatsapp: 'Telefone inválido' }, 'Erro'), { nome: 'x', geral: 'Telefone inválido' })
+  assert.deepEqual(distribuirErroCadastroRapido({ whatsapp: 'Telefone inválido' }, 'Telefone inválido'), { geral: 'Telefone inválido' })
+  assert.deepEqual(distribuirErroCadastroRapido(undefined, 'Falhou'), { geral: 'Falhou' })
+  assert.equal(MENSAGEM_NOME_OBRIGATORIO, 'O nome é obrigatório')
+})
+
+test('a modal não marca Nome como opcional e mostra o erro dele no campo', () => {
+  const fonte = readFileSync(new URL('../../src/components/cliente/CadastroRapidoClienteModal.tsx', import.meta.url), 'utf8')
+  assert.doesNotMatch(fonte, /campo\('Nome', 'nome'\)/)
+  assert.match(fonte, /<Field label="Nome" required size="md" erro=\{nomeErro/)
+})

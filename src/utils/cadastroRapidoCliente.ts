@@ -14,3 +14,17 @@ export function cadastroRapidoTemDados(form: ClienteRequest): boolean {
     return typeof valor === 'string' && !!valor.trim()
   })
 }
+
+/** PP-732 (PP-529) — mensagem do nome obrigatório, mostrada junto ao campo Nome. */
+export const MENSAGEM_NOME_OBRIGATORIO = 'O nome é obrigatório'
+
+/**
+ * Separa o erro da API por campo: `fieldErrors.nome` vai para o campo Nome; o resto continua no parágrafo
+ * geral da modal. Sem `fieldErrors` do nome, devolve só a mensagem geral.
+ */
+export function distribuirErroCadastroRapido(fieldErrors: Record<string, string> | null | undefined, mensagemGeral: string): { nome?: string; geral: string } {
+  const nome = fieldErrors?.nome
+  if (!nome) return { geral: mensagemGeral }
+  const outros = Object.entries(fieldErrors ?? {}).filter(([k]) => k !== 'nome').map(([, v]) => v)
+  return { nome, geral: outros.join(' ') }
+}
