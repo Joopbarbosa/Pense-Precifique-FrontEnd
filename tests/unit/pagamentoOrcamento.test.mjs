@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  MSG_FORMA, MSG_SINAL, MSG_SINAL_ATE, MSG_DATA_ANTERIOR_SALDO, MSG_DATA_ANTERIOR_SINAL,
+  MSG_FORMA, MSG_SINAL, MSG_SINAL_ATE, MSG_SALDO_ANTES_SINAL, MSG_DATA_ANTERIOR_SALDO, MSG_DATA_ANTERIOR_SINAL,
   lerDecimal, montarCorpoPagamento, podeAlterarPagamento, percentualPorValor, sinalPorPercentual, validarPagamentoOrcamento,
 } from '../../src/utils/pagamentoOrcamento.ts'
 
@@ -113,4 +113,24 @@ test('alterar pagamento: só de aprovado a finalizado e sem parcela recebida (RN
   assert.equal(podeAlterarPagamento('EM_PRODUCAO', [{ situacao: 'BAIXADA' }, { situacao: 'EM_ABERTO' }]), false)
   assert.equal(podeAlterarPagamento('APROVADO', []), false)
   assert.equal(podeAlterarPagamento(undefined, undefined), false)
+})
+
+// PP-724 (PP-528) — o vencimento do saldo não pode ser anterior à data limite do sinal.
+test('vencimento do saldo anterior ao "Sinal até" é recusado', () => {
+  const r = validarPagamentoOrcamento(base({ temSinal: true, percentualTexto: '50', sinalAte: '2026-11-16', vencimentoSaldo: '2026-11-15', hoje: '2026-11-10' }))
+  assert.equal(r.erros.vencimentoSaldo, MSG_SALDO_ANTES_SINAL)
+  assert.equal(r.resumo, null)
+})
+
+test('vencimento do saldo igual ou posterior ao "Sinal até" é aceito', () => {
+  for (const venc of ['2026-11-16', '2026-11-20']) {
+    const r = validarPagamentoOrcamento(base({ temSinal: true, percentualTexto: '50', sinalAte: '2026-11-16', vencimentoSaldo: venc, hoje: '2026-11-10' }))
+    assert.equal(r.erros.vencimentoSaldo, undefined)
+    assert.ok(r.resumo)
+  }
+})
+
+test('sem sinal, ou com sinal de 100% (sem parcela de saldo), a data do sinal não restringe o saldo', () => {
+  assert.equal(validarPagamentoOrcamento(base({ temSinal: false, sinalAte: '2026-11-16', vencimentoSaldo: '2026-11-15', hoje: '2026-11-10' })).erros.vencimentoSaldo, undefined)
+  assert.equal(validarPagamentoOrcamento(base({ temSinal: true, percentualTexto: '100', sinalAte: '2026-11-16', vencimentoSaldo: '2026-11-15', hoje: '2026-11-10' })).erros.vencimentoSaldo, undefined)
 })
