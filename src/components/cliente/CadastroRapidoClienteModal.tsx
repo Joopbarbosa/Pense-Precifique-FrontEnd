@@ -4,15 +4,16 @@ import { Button, Field, ModalShell, TextArea } from '../ui'
 import { clienteService } from '../../services/clienteService'
 import type { ClienteRequest, ClienteResponse } from '../../types/cliente'
 import { extrairErroExplicado } from '../../utils/apiError'
+import { CADASTRO_RAPIDO_VAZIO, cadastroRapidoTemDados } from '../../utils/cadastroRapidoCliente'
 
-const vazio: ClienteRequest = { nome: '', ehCliente: true, ehFornecedor: false, tipoPessoa: 'FISICA' }
+const vazio: ClienteRequest = CADASTRO_RAPIDO_VAZIO
 
 export default function CadastroRapidoClienteModal({ onCriado, triggerClassName }: { onCriado: (cliente: ClienteResponse) => void; triggerClassName?: string }) {
   const [aberta, setAberta] = useState(false)
   const [form, setForm] = useState<ClienteRequest>(vazio)
   const [erro, setErro] = useState('')
   const [salvando, setSalvando] = useState(false)
-  const temDados = Object.entries(form).some(([k, v]) => k === 'ehCliente' ? false : typeof v === 'string' && !!v.trim())
+  const temDados = cadastroRapidoTemDados(form)
   const fechar = () => {
     if (temDados && !window.confirm('Descartar o cadastro?')) return
     setAberta(false); setForm(vazio); setErro('')
