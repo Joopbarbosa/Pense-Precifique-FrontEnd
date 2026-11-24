@@ -9,9 +9,16 @@ export const VARIAVEL_DE_CONFIRMACAO = 'CONFIRMO_APAGAR_BANCO_DEV'
 export const CONTAINER_PADRAO = 'pense-precifique-db'
 export const BANCO_PADRAO = 'pense_precifique_db'
 
+// #733 — produção local (compose `pp-prod`, containers `pp-prod-*`, banco `pp_prod*`): o E2E trunca tabelas e
+// nunca pode apontar para ela, com ou sem confirmação, com ou sem as quatro variáveis.
+const PADRAO_PRODUCAO = /^pp[-_]prod/i
+
 export function validarAlvoE2E(env: Record<string, string | undefined>): void {
   const container = env.DB_CONTAINER ?? CONTAINER_PADRAO
   const banco = env.DB_NAME ?? BANCO_PADRAO
+  if (PADRAO_PRODUCAO.test(container) || PADRAO_PRODUCAO.test(banco) || /:(3100|8180|5434)\b/.test(`${env.E2E_BASE_URL ?? ''} ${env.E2E_API_URL ?? ''}`)) {
+    throw new Error(`O E2E nunca roda contra a produção local (pp-prod*): ${container}/${banco}.`)
+  }
   const configuradas = CHAVES_DO_ALVO.filter((chave) => env[chave])
   if (configuradas.length > 0 && configuradas.length !== CHAVES_DO_ALVO.length) {
     throw new Error(`Alvo E2E incompleto: defina ${CHAVES_DO_ALVO.join(', ')} juntos.`)
