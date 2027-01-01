@@ -15,6 +15,7 @@ import type { AlertaInsumo } from '../../types/producao'
 import { useToast } from '../../hooks/useToast'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import { useAlturaListaBusca } from '../../hooks/useAlturaListaBusca'
+import { limitarOpcoesBusca } from '../../constants/buscadores'
 import { extractApiError } from '../../utils/apiError'
 import { dataLocalIso } from '../../utils/data'
 
@@ -79,7 +80,7 @@ function ProdutoSearch({ onSelect }: { onSelect: (produto: ProdutoResponse) => v
     setLoading(true)
     // #616 (RN-NOVA-40) — inativos depois dos ativos, riscados, sem poder escolher.
     produtoService.listar(0, 10, 'PRODUTO', debouncedQ.trim() || undefined, undefined, undefined, true)
-      .then(data => setResults(data.content))
+      .then(data => setResults(limitarOpcoesBusca(data.content)))
       .catch(() => setResults([]))
       .finally(() => setLoading(false))
   }, [debouncedQ, open, q])

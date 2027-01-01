@@ -1070,7 +1070,7 @@ export default function CadastrarProdutoPage() {
             </Button>
             <Button variant={isProduto ? 'secondary' : 'primary'} onClick={() => salvar()} disabled={!!salvando || bloqueioEstoqueNegativo || rendimentoInvalido}>
               {salvando
-                ? <span className="flex items-center gap-2"><Spinner size={16} trackColor="rgba(255,255,255,0.3)" />{editando ? 'Salvando…' : 'Cadastrando…'}</span>
+                ? <span className="flex items-center gap-2"><Spinner size={16} color="#fff" trackColor="rgba(255,255,255,0.3)" />{editando ? 'Salvando…' : 'Cadastrando…'}</span>
                 : (editando ? 'Salvar alterações' : 'Salvar produto')
               }
             </Button>

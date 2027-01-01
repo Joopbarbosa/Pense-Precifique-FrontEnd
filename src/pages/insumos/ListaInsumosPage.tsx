@@ -534,7 +534,7 @@ function InsumoResolverVinculosModal({ insumo, operacao, produtos, catalogoVincu
           <Button variant="ghost" onClick={onClose} disabled={processando}>Cancelar</Button>
           <Button variant="primary" icon={processando ? undefined : <Repeat size={16} />} onClick={executar} disabled={!podeConfirmar}>
             {processando
-              ? <span className="flex items-center gap-2"><Spinner size={16} trackColor="rgba(255,255,255,0.3)" /> Aplicando…</span>
+              ? <span className="flex items-center gap-2"><Spinner size={16} color="#fff" trackColor="rgba(255,255,255,0.3)" /> Aplicando…</span>
               : 'Confirmar'}
           </Button>
         </>

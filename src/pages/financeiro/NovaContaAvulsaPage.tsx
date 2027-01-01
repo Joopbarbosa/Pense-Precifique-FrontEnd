@@ -7,7 +7,7 @@ import Toggle from '../../components/ui/Toggle'
 import { financeiroService } from '../../services/financeiroService'
 import { empresaService } from '../../services/empresaService'
 import { rotuloMetodoPagamento } from '../../constants/metodoPagamentoConfiguravel'
-import { extractApiError } from '../../utils/apiError'
+import { extractApiError, extrairErroExplicado } from '../../utils/apiError'
 import { dataLocalIso } from '../../utils/data'
 import type { CategoriaFinanceira, ParcelaFinanceira, TipoLancamento } from '../../types/financeiro'
 import type { MetodoPagamentoConfiguravelResponse } from '../../types/empresa'
@@ -65,7 +65,7 @@ export default function NovaContaAvulsaPage() {
         meses: quant, foraProjecao, jaPaga, dataBaixa: jaPaga ? dataBaixa : undefined,
         metodoPagamentoId: jaPaga ? metodoId : undefined })
       navigate('/financeiro', { replace: true })
-    } catch (e) { setErro(extractApiError(e, 'Não foi possível salvar a conta.')) }
+    } catch (e) { setErro(extrairErroExplicado(e, 'Não foi possível salvar a conta.').mensagem) }
     finally { setSalvando(false) }
   }
 

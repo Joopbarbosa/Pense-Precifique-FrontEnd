@@ -6,7 +6,7 @@ import AppLayout from '../../components/layout/AppLayout'
 import { Button, ModalShell, SegmentedControl, TextArea } from '../../components/ui'
 import {
   AlertCircle, AlertTriangle, ArrowLeft,
-  Calendar, Wallet, DollarSign, FileText, StickyNote, ShoppingCart, Plus, Check,
+  Calendar, Wallet, FileText, StickyNote, ShoppingCart, Plus, Check,
 } from 'lucide-react'
 import { clienteService } from '../../services/clienteService'
 import { produtoService } from '../../services/produtoService'
@@ -187,120 +187,6 @@ function PrazoSection({
   )
 }
 
-// ── PagamentoSection ───────────────────────────────────────────────────────
-function PagamentoSection({
-  ativo, setAtivo,
-  tipo, setTipo,
-  valor, setValor,
-  sinalAplicado, restante,
-  error,
-  sinalAte, setSinalAte, sinalAteError,
-}: {
-  ativo: boolean
-  setAtivo: (v: boolean) => void
-  tipo: '%' | 'R$'
-  setTipo: (v: '%' | 'R$') => void
-  valor: string
-  setValor: (v: string) => void
-  sinalAplicado: number
-  restante: number
-  error?: string
-  sinalAte: string
-  setSinalAte: (v: string) => void
-  sinalAteError?: string
-}) {
-  return (
-    <div className="flex flex-col gap-5 px-5 pb-5 pt-4">
-
-      {/* SINAL */}
-      <div>
-        <div className="flex flex-wrap items-center justify-between gap-3.5">
-          <div className="flex items-center gap-3">
-            <span className="grid h-[38px] w-[38px] place-items-center rounded-[11px] bg-teal/10 text-teal">
-              <DollarSign size={22} />
-            </span>
-            <div>
-              <div className="text-[14.5px] font-semibold text-dark">Cobrar entrada (sinal)?</div>
-              <div className="mt-px text-[12.5px] text-muted">Garante o início da produção.</div>
-            </div>
-          </div>
-          <SegmentedControl
-            options={[{ value: false, label: 'Não' }, { value: true, label: 'Sim' }]}
-            value={ativo}
-            onChange={setAtivo}
-            height="h-10"
-            optionWidth="w-[60px]"
-            textSize="text-sm"
-            className="shrink-0"
-          />
-        </div>
-
-        {ativo && (
-          <div className="mt-4 animate-[fadeUp_.25s_ease_both]">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <SegmentedControl
-                options={[{ value: '%', label: '%' }, { value: 'R$', label: 'R$' }]}
-                value={tipo}
-                onChange={setTipo}
-                height="h-[46px]"
-                optionWidth="w-[46px]"
-                textSize="text-sm"
-                className="shrink-0"
-              />
-              <input
-                value={valor}
-                onChange={e => setValor(e.target.value.replace(/[^\d.,]/g, ''))}
-                inputMode="decimal"
-                min={0}
-                placeholder={tipo === '%' ? '50' : '0,00'}
-                className={clsx(
-                  'h-[46px] min-w-0 flex-1 rounded-input border-[1.5px] bg-white px-3.5 font-[inherit] text-[15px] font-semibold text-dark outline-hidden transition-colors duration-150 focus:border-teal focus:ring-4 focus:ring-teal/12',
-                  error ? 'border-danger' : 'border-line'
-                )}
-              />
-            </div>
-            {error && (
-              <div className="mt-2 flex items-center gap-[5px] text-[13px] text-danger">
-                <AlertCircle size={13} />
-                {error}
-              </div>
-            )}
-            <label className="mt-3.5 block">
-              <span className="mb-[7px] block text-[13px] font-semibold text-body">Sinal até <span className="font-normal text-muted">(opcional)</span></span>
-              <input
-                type="date" value={sinalAte} onChange={e => setSinalAte(e.target.value)} aria-label="Sinal até"
-                className={clsx(
-                  'h-[46px] w-full max-w-[220px] rounded-input border-[1.5px] bg-white px-3.5 font-[inherit] text-[15px] text-dark outline-hidden transition-colors duration-150 focus:border-teal focus:ring-4 focus:ring-teal/12',
-                  sinalAteError ? 'border-danger' : 'border-line'
-                )}
-              />
-              {sinalAteError && (
-                <span className="mt-2 flex items-center gap-[5px] text-[13px] text-danger"><AlertCircle size={13} />{sinalAteError}</span>
-              )}
-            </label>
-            <div className="mt-3.5 flex flex-col gap-2">
-              <div className="flex items-center justify-between rounded-input border border-dashed border-teal/35 bg-teal/6 px-3.5 py-2.5">
-                <span className="flex items-center gap-[7px] text-[13.5px] font-semibold text-teal">
-                  <Wallet size={15} /> Sinal solicitado
-                </span>
-                <span className="text-[15px] font-bold text-teal [font-variant-numeric:tabular-nums]">
-                  {BRL(sinalAplicado)}
-                </span>
-              </div>
-              <div className="flex justify-between px-0.5 text-[13.5px] text-body">
-                <span>Restante após sinal</span>
-                <span className="font-semibold text-dark [font-variant-numeric:tabular-nums]">
-                  {BRL(restante)}
-                </span>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  )
-}
-
 // ── Summary ────────────────────────────────────────────────────────────────
 function Summary({ subtotal, descTipo, descValor, setDescTipo, setDescValor, descontoAplicado, total, validade, setValidade, obs, setObs, sinalAtivo, sinalAplicado, restante, onSubmit, loading, submitLabel, submitLabelLoading }: {
   subtotal: number
@@ -417,11 +303,8 @@ export default function CriarOrcamentoPage() {
   const [sinalAtivo, setSinalAtivo] = useState(false)
   const [sinalTipo, setSinalTipo] = useState<'%' | 'R$'>('%')
   const [sinalValor, setSinalValor] = useState('')
-  const [sinalError, setSinalError] = useState('')
-  // RN-NOVA-12 (V0.18.0, #1035) — "Sinal até": o valor já gravado (edição) pode ficar no passado sem bloquear
+  // PP-725 — estado do sinal já gravado (só leitura na edição, reenviado no PUT); não há campos de sinal na tela
   const [sinalAte, setSinalAte] = useState('')
-  const [sinalAteGravado, setSinalAteGravado] = useState('')
-  const [sinalAteError, setSinalAteError] = useState('')
   // #1111 — validade padrão de 7 dias a partir de hoje no orçamento novo (a edição substitui pelo valor gravado)
   const [validade, setValidade] = useState(() => {
     const d = new Date()
@@ -505,7 +388,6 @@ export default function CriarOrcamentoPage() {
         setSinalTipo(orc.percentualSinal != null ? '%' : 'R$')
         setSinalValor(orc.percentualSinal != null ? String(orc.percentualSinal) : orc.valorSinal != null ? String(orc.valorSinal) : '')
         setSinalAte(orc.sinalAte ?? '')
-        setSinalAteGravado(orc.sinalAte ?? '')
         setDescTipo(orc.tipoDesconto === 'VALOR' ? 'R$' : '%')
         setDescValor(orc.descontoValor ? String(orc.descontoValor) : '')
         setValidade(orc.dataValidade ? orc.dataValidade.slice(0, 10) : '')
@@ -596,8 +478,6 @@ export default function CriarOrcamentoPage() {
 
   const handleSubmit = () => {
     setPrazoDiasError('')
-    setSinalError('')
-    setSinalAteError('')
 
     if (!cliente) {
       alert('Selecione um cliente')
@@ -620,15 +500,6 @@ export default function CriarOrcamentoPage() {
         alert('Informe a data estimada de início')
         return
       }
-    }
-
-    if (sinalAtivo && sinalNum <= 0) {
-      setSinalError('Informe um valor de sinal maior que zero')
-      return
-    }
-    if (sinalAtivo && sinalAte && sinalAte < dataLocalIso() && sinalAte !== sinalAteGravado) {
-      setSinalAteError('A data do sinal não pode ser anterior a hoje')
-      return
     }
 
     const pendentes = calcularItensPendentesAvanco()
@@ -662,10 +533,14 @@ export default function CriarOrcamentoPage() {
       prazoProducaoDias: temPrazoProducao ? prazoDiasNum : undefined,
       inicioAssimQueAprovado: temPrazoProducao ? inicioImediato : true,
       dataInicioEstimada: temPrazoProducao && !inicioImediato ? dataInicioEstimada : undefined,
-      sinalAtivo,
-      percentualSinal: sinalAtivo && sinalTipo === '%' ? sinalNum : undefined,
-      valorSinal: sinalAtivo && sinalTipo === 'R$' ? sinalNum : undefined,
-      sinalAte: sinalAtivo && sinalAte ? sinalAte : undefined,
+      // PP-725 (RN-NOVA-37) — a criação nasce RASCUNHO sem sinal; na edição não há campo de sinal, mas o sinal já
+      // gravado é reenviado como veio (o PUT zeraria o sinal se o campo fosse omitido). Sinal novo: só na aprovação.
+      ...(editando ? {
+        sinalAtivo,
+        percentualSinal: sinalAtivo && sinalTipo === '%' ? sinalNum : undefined,
+        valorSinal: sinalAtivo && sinalTipo === 'R$' ? sinalNum : undefined,
+        sinalAte: sinalAtivo && sinalAte ? sinalAte : undefined,
+      } : {}),
       tipoDesconto: descNum > 0 ? TIPO_DESCONTO_API[descTipo] : undefined,
       descontoValor: descNum > 0 ? descNum : undefined,
       observacoes: obs || undefined,
@@ -816,17 +691,7 @@ export default function CriarOrcamentoPage() {
             />
           </SectionCard>
 
-          {/* Seção 4: Pagamento */}
-          <SectionCard step="4" label="Condições de pagamento" hint="Quer pedir um sinal (entrada) para começar?">
-            <PagamentoSection
-              ativo={sinalAtivo} setAtivo={setSinalAtivo}
-              tipo={sinalTipo} setTipo={setSinalTipo}
-              valor={sinalValor} setValor={setSinalValor}
-              sinalAplicado={sinalAplicado} restante={restante}
-              error={sinalError}
-              sinalAte={sinalAte} setSinalAte={setSinalAte} sinalAteError={sinalAteError}
-            />
-          </SectionCard>
+          {/* PP-725 (RN-NOVA-37): sem seção de sinal na criação nem na edição — o sinal é definido na aprovação */}
 
           {/* Resumo inline mobile */}
           <div className="hidden max-[860px]:block">

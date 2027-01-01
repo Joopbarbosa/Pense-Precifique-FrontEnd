@@ -17,7 +17,7 @@ import { BRL } from '../../components/venda/formato'
 import { formatarData } from '../../utils/data'
 import { extractApiError } from '../../utils/apiError'
 import {
-  MENSAGEM_SEM_LANCAMENTOS, TEXTO_PERIODO_PADRAO, mensagemListaVazia, parametrosPeriodo, periodoDoMes, podeBaixar, podeDesfazer,
+  MENSAGEM_SEM_LANCAMENTOS, TEXTO_PERIODO_PADRAO, mensagemListaVazia, parametrosPeriodo, periodoDoMes, podeBaixar, podeDesfazer, descricaoExclusaoOcorrencia,
   ehCancelada, rotuloAcaoBaixa, rotuloOrigem, rotuloParcela, rotuloSituacao,
 } from '../../utils/financeiro'
 import type { FiltroSituacaoParcela, ListaParcelas, ParcelaFinanceira, TipoLancamento } from '../../types/financeiro'
@@ -201,7 +201,7 @@ export default function FinanceiroPage() {
         title={excluindo?.toda ? 'Excluir conta inteira?' : 'Excluir ocorrência?'}
         description={excluindo?.toda
           ? 'Isso exclui a conta inteira, sem nenhuma ocorrência restante.'
-          : `A ocorrência ${excluindo?.seguintes ? 'e as seguintes em aberto serão' : 'será'} excluída; as ocorrências pagas permanecem.`}
+          : descricaoExclusaoOcorrencia(!!excluindo?.seguintes)}
         confirmLabel="Excluir" confirmingLabel="Excluindo..." confirming={processando} variant="danger" />
       <Toast message={toast} />
       <Toast message={toastErro} variant="error" />

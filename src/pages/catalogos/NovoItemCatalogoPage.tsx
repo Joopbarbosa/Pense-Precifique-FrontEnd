@@ -23,7 +23,8 @@ import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import type { CatalogoResponse } from '../../types/catalogo'
 import type { ItemCatalogoComponenteRequest, ItemCatalogoRequest, PreviewPrecoRequest, PreviewPrecoResponse } from '../../types/itemCatalogo'
 import { useToast } from '../../hooks/useToast'
-import { extractApiError } from '../../utils/apiError'
+import { extractApiError, extrairErroExplicado } from '../../utils/apiError'
+import { validarMargemLucro } from '../../utils/margemLucro'
 
 const num = (s: string) =>
   parseFloat((s || '').toString().replace(/\./g, '').replace(',', '.')) || 0
@@ -425,6 +426,8 @@ export default function NovoItemCatalogoPage() {
   // já usado por esta tela antes da reforma (RN-NOVA-8).
   const atualizarPreview = useCallback(async () => {
     if (!catalogoId || componentes.length === 0) return
+    const erroMargem = validarMargemLucro(num(margem))
+    if (erroMargem) { setErro(erroMargem); return }
 
     const request: PreviewPrecoRequest = {
       componentes: buildComponentesRequest(),
@@ -442,7 +445,7 @@ export default function NovoItemCatalogoPage() {
       }
       setErro(null)
     } catch (err: any) {
-      setErro(extractApiError(err, 'Não foi possível calcular o preço sugerido. Tente novamente.'))
+      setErro(extrairErroExplicado(err, 'Não foi possível calcular o preço sugerido. Tente novamente.').mensagem)
     } finally {
       setCalculandoPreview(false)
     }
@@ -506,6 +509,8 @@ export default function NovoItemCatalogoPage() {
     if (!catalogoId) { setErro('Selecione um catálogo.'); return }
     if (!nome.trim()) { setNomeErro('Informe o nome do item.'); return }
     if (componentes.length === 0) { setComponentesErro('Adicione ao menos um componente.'); return }
+    const erroMargem = validarMargemLucro(num(margem))
+    if (erroMargem) { setErro(erroMargem); return }
     const request = buildRequest()
     if (!request) return
 
@@ -528,7 +533,7 @@ export default function NovoItemCatalogoPage() {
         navigate(`/catalogos/${catalogoId}`)
       }
     } catch (err: any) {
-      const msg = extractApiError(err, 'Erro ao salvar item do catálogo.')
+      const msg = extrairErroExplicado(err, 'Erro ao salvar item do catálogo.').mensagem
       const campos = err.response?.data?.fieldErrors as Record<string, string> | undefined
       if (campos?.nome || campos?.marca) {
         // #1017 — nome + marca repetidos, ou marca grande demais: a mensagem fica no campo

@@ -11,6 +11,7 @@ export const MSG_FORMA = 'Escolha uma forma de pagamento da lista.'
 export const MSG_SINAL_ATE = 'Informe até quando o sinal deve ser pago.'
 export const MSG_DATA_ANTERIOR_SINAL = 'A data limite do sinal não pode ser anterior à data da aprovação.'
 export const MSG_DATA_ANTERIOR_SALDO = 'O vencimento do saldo não pode ser anterior à data da aprovação.'
+export const MSG_SALDO_ANTES_SINAL = 'O vencimento do saldo não pode ser anterior à data limite do sinal.'
 export const MSG_DATA_FAIXA = 'Informe uma data entre 01/01/2000 e 31/12/2100.'
 
 export type TipoSinalPagamento = 'PERCENTUAL' | 'VALOR'
@@ -135,6 +136,7 @@ export function validarPagamentoOrcamento(e: EntradaPagamento): ResultadoPagamen
   if (geraParcelaSaldo && e.vencimentoSaldo) {
     const m = validarData(e.vencimentoSaldo, e.hoje, MSG_DATA_ANTERIOR_SALDO)
     if (m) erros.vencimentoSaldo = m
+    else if (e.temSinal && e.sinalAte && !erros.sinalAte && e.vencimentoSaldo < e.sinalAte) erros.vencimentoSaldo = MSG_SALDO_ANTES_SINAL
   }
 
   if (Object.keys(erros).length > 0) return { erros, resumo: null }
