@@ -1,5 +1,6 @@
 import { ORDEM_CICLO_VIDA_ORCAMENTO } from "../../../constants";
 import type { OrcamentoDetalheResponse } from "../../../types/orcamento";
+import { formatarMoeda2 } from "../../../utils/formatacao";
 
 export type ApiStatus =
   | "RASCUNHO"
@@ -52,7 +53,8 @@ export const STATUS_META: Record<string, { bg: string; fg: string; dot: string }
   CANCELADO: { bg: "#FCF0EC", fg: "#C0492B", dot: "#D06A4E" },
 };
 
-export const BRL = (n: number) => `R$ ${(n ?? 0).toFixed(2).replace(".", ",")}`;
+// PP-695 / RN-NOVA-57: formatador único de 2 casas (utils/formatacao.ts).
+export const BRL = (n: number) => formatarMoeda2(n ?? 0);
 
 export const fmtDate = (iso?: string) => {
   if (!iso) return "—";
