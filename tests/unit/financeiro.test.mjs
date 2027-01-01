@@ -96,3 +96,10 @@ test('PP-707: cancelada é riscada com o selo "Cancelado"; as demais situações
   for (const s of ['EM_ABERTO', 'VENCE_HOJE', 'VENCIDA', 'PAGA', 'RECEBIDA']) assert.equal(ehCancelada({ situacaoExibida: s }), false)
   assert.equal(rotuloSituacao('CANCELADA'), 'Cancelado')
 })
+
+test('RN-NOVA-60: recebimento de orçamento não oferece "Desfazer" (só estorno); compra e avulso continuam', () => {
+  assert.equal(podeDesfazer({ situacaoExibida: 'RECEBIDA', origem: 'ORCAMENTO' }), false)
+  assert.equal(podeDesfazer({ situacaoExibida: 'RECEBIDA', origem: 'AVULSO' }), true)
+  assert.equal(podeDesfazer({ situacaoExibida: 'PAGA', origem: 'COMPRA' }), true)
+  assert.equal(podeDesfazer({ situacaoExibida: 'EM_ABERTO', origem: 'AVULSO' }), false)
+})

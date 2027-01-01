@@ -24,6 +24,8 @@ export interface ParcelaFinanceira {
   dataBaixa?: string | null
   metodoPagamentoId?: string | null
   metodoPagamentoNome?: string | null
+  /** RN-NOVA-60 (PP-708): forma combinada na aprovação do orçamento; pré-preenche o "Recebi". Depende da API (Agente A). */
+  metodoCombinadoId?: string | null
   origemBaixa?: string | null
   /** F6 (PP-525): só despesa tem categoria. */
   categoriaId?: string | null

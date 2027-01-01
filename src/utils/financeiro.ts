@@ -59,7 +59,9 @@ export function podeBaixar(p: Pick<ParcelaFinanceira, 'situacaoExibida'>): boole
   return p.situacaoExibida === 'EM_ABERTO' || p.situacaoExibida === 'VENCE_HOJE' || p.situacaoExibida === 'VENCIDA'
 }
 
-export function podeDesfazer(p: Pick<ParcelaFinanceira, 'situacaoExibida'>): boolean {
+/** RN-NOVA-60/11 (PP-708): recebimento de orçamento já tem recibo; não se desfaz, só estorna pelo orçamento. */
+export function podeDesfazer(p: Pick<ParcelaFinanceira, 'situacaoExibida'> & Partial<Pick<ParcelaFinanceira, 'origem'>>): boolean {
+  if (p.origem === 'ORCAMENTO') return false
   return p.situacaoExibida === 'PAGA' || p.situacaoExibida === 'RECEBIDA'
 }
 
