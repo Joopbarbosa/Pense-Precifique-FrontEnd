@@ -4,6 +4,10 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm install
 COPY . .
+# #733 — a URL da API é gravada no build (Vite). Padrão = backend da staging; a produção local passa
+# --build-arg VITE_API_URL=http://localhost:8180.
+ARG VITE_API_URL=http://localhost:8080
+ENV VITE_API_URL=$VITE_API_URL
 RUN npm run build
 
 # Produção com Nginx

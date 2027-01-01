@@ -52,4 +52,12 @@ test.describe('Travas do alvo do E2E (global-setup)', () => {
   test('#752: a confirmação do banco de dev não libera alvo configurado sem test_*', () => {
     expect(() => validarAlvoE2E({ ...isolado, DB_NAME: 'meu_banco', [VARIAVEL_DE_CONFIRMACAO]: '1' })).toThrow(/exige banco e container test_\*/)
   })
+
+  test('#733: produção local (pp-prod*) nunca vale como alvo, nem com a confirmação', () => {
+    expect(() => validarAlvoE2E({ ...isolado, DB_CONTAINER: 'pp-prod-db' })).toThrow(/nunca roda contra a produção local/)
+    expect(() => validarAlvoE2E({ ...isolado, DB_NAME: 'pp_prod' })).toThrow(/nunca roda contra a produção local/)
+    expect(() => validarAlvoE2E({ DB_CONTAINER: 'pp-prod-db', [VARIAVEL_DE_CONFIRMACAO]: '1' })).toThrow(/nunca roda contra a produção local/)
+    expect(() => validarAlvoE2E({ ...isolado, E2E_BASE_URL: 'http://localhost:3100' })).toThrow(/nunca roda contra a produção local/)
+    expect(() => validarAlvoE2E({ ...isolado, E2E_API_URL: 'http://localhost:8180' })).toThrow(/nunca roda contra a produção local/)
+  })
 })
