@@ -14,6 +14,29 @@ export async function criarCliente(request: APIRequestContext, token: string, no
   return res.json()
 }
 
+function dataLocalMaisDias(dias: number) {
+  const d = new Date()
+  d.setDate(d.getDate() + dias)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/** Pagamento da aprovação (PagamentoOrcamentoRequest): 1º método ativo; sinal conforme o orçamento. */
+async function pagamentoPadrao(request: APIRequestContext, token: string, orcamento: Record<string, any>) {
+  const res = await request.get(`${API_URL}/configuracoes/metodos-pagamento`, { headers: { Authorization: `Bearer ${token}` } })
+  const metodos: Array<{ id: string; ativo?: boolean; tipo?: string }> = await res.json()
+  const metodo = metodos.find((m) => m.ativo !== false && m.tipo === 'PIX') ?? metodos.find((m) => m.ativo !== false)
+  if (!metodo) throw new Error('Nenhum método de pagamento ativo para aprovar o orçamento de teste')
+  if (orcamento.sinalAtivo !== true) return { metodoPagamentoId: metodo.id, temSinal: false }
+  const porValor = orcamento.percentualSinal == null && orcamento.valorSinal != null
+  return {
+    metodoPagamentoId: metodo.id,
+    temSinal: true,
+    tipoSinal: porValor ? 'VALOR' : 'PERCENTUAL',
+    ...(porValor ? { valorSinal: orcamento.valorSinal } : { percentualSinal: orcamento.percentualSinal ?? 30 }),
+    sinalAte: orcamento.sinalAte ?? dataLocalMaisDias(7),
+  }
+}
+
 export async function buscarOrcamento(request: APIRequestContext, token: string, id: string) {
   const res = await request.get(`${API_URL}/orcamentos/${id}`, {
     headers: { Authorization: `Bearer ${token}` },
@@ -28,6 +51,14 @@ export async function avancarStatusViaApi(
   id: string,
   body?: Record<string, unknown>
 ) {
+  // PP-528/RN-NOVA-38: aprovar (ENVIADO → APROVADO) exige `pagamento`; sem ele o backend responde 400.
+  // Quando o spec não informa, monta o pagamento a partir do que o próprio orçamento já traz (sinal).
+  if (!body?.pagamento) {
+    const atual = await buscarOrcamento(request, token, id)
+    if (atual?.status === 'ENVIADO') {
+      body = { ...(body ?? {}), pagamento: await pagamentoPadrao(request, token, atual) }
+    }
+  }
   return request.post(`${API_URL}/orcamentos/${id}/avancar-status`, {
     headers: { Authorization: `Bearer ${token}` },
     data: body ?? {},
